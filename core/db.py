@@ -162,6 +162,12 @@ def _migrate_outlook_accounts_schema() -> None:
 
 
 def init_db():
+    # Ensure all SQLModel tables are registered before create_all, so a fresh
+    # database gets the complete schema regardless of import order. The
+    # `configs` table (ConfigItem) lives in core.config_store; without this
+    # import it is silently missing when init_db() is called before that
+    # module is loaded (e.g. from tests or standalone scripts).
+    from . import config_store  # noqa: F401  (registers ConfigItem on SQLModel.metadata)
     SQLModel.metadata.create_all(engine)
     _migrate_outlook_accounts_schema()
 
