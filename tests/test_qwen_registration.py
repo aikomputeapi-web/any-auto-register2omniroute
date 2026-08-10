@@ -1,6 +1,17 @@
 import unittest
 from unittest import mock
 
+import pytest
+
+# The qwen platform was removed from the product in 44d5a06 ("去除trae和qwen"),
+# but this test survived. Skip the module cleanly at collection time instead
+# of erroring the whole suite with ImportError. The skip lifts automatically
+# if platforms/qwen is ever re-added.
+pytest.importorskip(
+    "platforms.qwen",
+    reason="stale test: qwen platform removed in 44d5a06, platforms/qwen no longer exists",
+)
+
 from core.base_mailbox import MailboxAccount
 from core.base_platform import Account, RegisterConfig
 from platforms.qwen.core import QwenRegister, wait_for_activation_link

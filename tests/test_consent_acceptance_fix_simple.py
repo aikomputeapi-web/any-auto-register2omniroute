@@ -5,9 +5,11 @@ Tests the new GET strategy without full module dependencies
 import sys
 import io
 
-# Fix Windows console encoding issues
-if sys.platform == 'win32':
-    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+# NOTE: do NOT re-wrap sys.stdout at module import time. pytest swaps in its
+# own capture object during collection, and wrapping it in a fresh
+# TextIOWrapper closes that capture's tempfile, aborting the entire test
+# session with "ValueError: I/O operation on closed file". The Windows
+# console encoding fix belongs in the standalone __main__ block below.
 
 
 def test_code_extraction_from_url():
@@ -93,6 +95,10 @@ def test_strategy_order():
 
 
 if __name__ == "__main__":
+    # Fix Windows console encoding issues (standalone runs only - never at
+    # import time, or pytest's capture machinery breaks)
+    if sys.platform == "win32" and hasattr(sys.stdout, "buffer"):
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
     print("Testing consent acceptance fix logic...\n")
     
     try:
